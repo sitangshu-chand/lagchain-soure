@@ -25,6 +25,7 @@ After Wardenclyffe, Tesla experimented with a series of inventions in the 1910s 
     llm= ChatOpenAI(model="gpt-5.4-mini", temperature=0,max_completion_tokens= 500)
     chain= summary_prompt_template | llm
     response= chain.invoke(input={"information": information})
+    print(response)
 
 if __name__ == "__main__":
     main()

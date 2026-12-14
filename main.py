@@ -6,17 +6,21 @@ from langchain.agents import create_agent
 from langchain.tools import tool
 from langchain_core.messages import HumanMessage
 from dotenv import load_dotenv
+from langchain_tavily import TavilySearch
+from pydantic import BaseModel, Field
+from typing import List
 
-@tool
-def search(query: str):
-    """This tool make searches to the internet to get latest information
-        Args: 
-          query: query to search for internet
-        Returns:
-            The search result 
-    """
-    print(f"Search internet with query :{query}")
-    return "Tokyo weather is Sunny"
+class Source(BaseModel):
+    """Schema related to source of the answer """
+    url: str=Field(description="URL of the source of information")
+
+class AgentResponse(BaseModel):
+    "Schema used by agent for Response"
+    answer: str=Field(description="Agent's answer to the query")
+    sources: List[Source]=Field(default_factory=list,description="List of the sources to generate the answer")
+
+
+
 
 def main():
     print("Hello from lagchain-soure!")
@@ -38,11 +42,11 @@ def main():
 #         input_variables=["information"], template=summary_template
 
 #     )
-    llm= ChatOpenAI(model="gpt-5.4-mini", temperature=0)
-    tools=[search]
-    search_agent= create_agent(model=llm, tools= tools)
+    llm= ChatOpenAI(model="gpt-5.4-mini", temperature=0, max_completion_tokens=1024)
+    tools=[TavilySearch()]
+    search_agent= create_agent(model=llm, tools= tools, response_format=AgentResponse)
     
-    result=search_agent.invoke(input={"messages":HumanMessage(content="tell me weather in tokyo?")}) # type: ignore
+    result=search_agent.invoke(input={"messages":HumanMessage(content="tell me latest job post for AI Engineer in Kolkata for TCS?")}) # type: ignore
     print(result)
 
 if __name__ == "__main__":
